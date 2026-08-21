@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes, ReactNode } from "react";
+import { forwardRef, type InputHTMLAttributes, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 type InputProps = InputHTMLAttributes<HTMLInputElement> & {
@@ -11,18 +11,13 @@ type InputProps = InputHTMLAttributes<HTMLInputElement> & {
 
 /**
  * Labeled text field with optional left icon (mail / lock) and right slot (show password).
+ * Forwards ref so react-hook-form can focus the first invalid field.
  */
-export default function Input({
-  id,
-  label,
-  hint,
-  error,
-  leftIcon,
-  rightSlot,
-  className,
-  ...props
-}: InputProps) {
-  const inputId = id ?? props.name;
+const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
+  { id, label, hint, error, leftIcon, rightSlot, className, name, ...props },
+  ref
+) {
+  const inputId = id ?? name;
 
   return (
     <div className="w-full">
@@ -49,6 +44,9 @@ export default function Input({
 
         <input
           id={inputId}
+          name={name}
+          ref={ref}
+          aria-invalid={Boolean(error)}
           className={cn(
             "h-full w-full bg-transparent text-sm text-mz-text placeholder:text-mz-muted outline-none",
             className
@@ -66,4 +64,6 @@ export default function Input({
       ) : null}
     </div>
   );
-}
+});
+
+export default Input;

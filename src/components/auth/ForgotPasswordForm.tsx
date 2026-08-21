@@ -1,58 +1,59 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { MailIcon } from "@/components/icons";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import { ROUTES } from "@/constants/routes";
+import {
+  forgotPasswordSchema,
+  type ForgotPasswordValues,
+} from "@/lib/validations/auth";
 import { forgotPasswordRequest } from "@/service/authService";
 
-/** Simple reset request — same visual language as login. */
+/** Reset request — same Zod identifier rules as login. */
 export default function ForgotPasswordForm() {
-  const [identifier, setIdentifier] = useState("");
-  const [error, setError] = useState("");
+  const [formError, setFormError] = useState("");
   const [success, setSuccess] = useState("");
-  const [loading, setLoading] = useState(false);
 
-  async function onSubmit(event: FormEvent) {
-    event.preventDefault();
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<ForgotPasswordValues>({
+    resolver: zodResolver(forgotPasswordSchema),
+    defaultValues: { identifier: "" },
+  });
+
+  async function onSubmit(values: ForgotPasswordValues) {
+    setFormError("");
     setSuccess("");
-    if (!identifier.trim()) {
-      setError("Enter your email or phone");
-      return;
-    }
-    setError("");
-    setLoading(true);
     try {
-      await forgotPasswordRequest({ identifier });
+      await forgotPasswordRequest(values);
       setSuccess("If an account exists, reset instructions were sent.");
     } catch {
-      setError("Could not send reset link. Please try again.");
-    } finally {
-      setLoading(false);
+      setFormError("Could not send reset link. Please try again.");
     }
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4" noValidate>
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
       <Input
-        name="identifier"
         label="Email or Phone"
         placeholder="you@shop.com or 03xx…"
         autoComplete="username"
-        value={identifier}
-        onChange={(e) => {
-          setIdentifier(e.target.value);
-          setError("");
-        }}
-        error={error}
+        error={errors.identifier?.message}
         leftIcon={<MailIcon />}
+        {...register("identifier")}
       />
 
+      {formError && <p className="text-sm text-mz-danger">{formError}</p>}
       {success && <p className="text-sm text-mz-success">{success}</p>}
 
-      <Button type="submit" fullWidth loading={loading}>
+      <Button type="submit" fullWidth loading={isSubmitting}>
         Send reset link
       </Button>
 
