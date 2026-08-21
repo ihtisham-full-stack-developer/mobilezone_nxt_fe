@@ -10,7 +10,7 @@ export default function SignupPage() {
   return (
     <AuthCard
       title="Create your account"
-      subtitle="Start managing your shop in minutes."
+      subtitle="Add your shop details to get started."
     >
       <SignupForm />
     </AuthCard>

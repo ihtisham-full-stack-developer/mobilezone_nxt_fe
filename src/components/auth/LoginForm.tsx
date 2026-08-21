@@ -4,23 +4,24 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import SocialAuth from "@/components/auth/SocialAuth";
-import { LockIcon, MailIcon } from "@/components/icons";
+import { LockIcon, UserIcon } from "@/components/icons";
 import Button from "@/components/ui/Button";
 import Checkbox from "@/components/ui/Checkbox";
 import Input from "@/components/ui/Input";
 import { ROUTES } from "@/constants/routes";
+import { getApiErrorMessage } from "@/lib/apiError";
+import { notify } from "@/lib/notify";
 import { loginSchema, type LoginFormValues } from "@/lib/validations/auth";
 import { loginRequest } from "@/service/authService";
 
 /**
- * Login form — Zod schema + react-hook-form.
- * loginRequest() is still a stub until the API exists.
+ * Login form — posts username/password to /auth/login/.
  */
 export default function LoginForm() {
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
-  const [formError, setFormError] = useState("");
-  const [success, setSuccess] = useState("");
 
   const {
     register,
@@ -29,32 +30,31 @@ export default function LoginForm() {
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      identifier: "",
+      username: "",
       password: "",
       rememberMe: false,
     },
   });
 
   async function onSubmit(values: LoginFormValues) {
-    setFormError("");
-    setSuccess("");
     try {
       await loginRequest(values);
-      setSuccess("Signed in. Dashboard screens will be added next.");
-    } catch {
-      setFormError("Could not sign in. Please try again.");
+      notify.success("Signed in. Welcome back.");
+      router.push(ROUTES.dashboard);
+    } catch (error) {
+      notify.error(getApiErrorMessage(error, "Could not sign in. Please try again."));
     }
   }
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
       <Input
-        label="Email or Phone"
-        placeholder="you@shop.com or 03xx…"
+        label="Username"
+        placeholder="ihtisham"
         autoComplete="username"
-        error={errors.identifier?.message}
-        leftIcon={<MailIcon />}
-        {...register("identifier")}
+        error={errors.username?.message}
+        leftIcon={<UserIcon />}
+        {...register("username")}
       />
 
       <Input
@@ -85,9 +85,6 @@ export default function LoginForm() {
           Forgot password?
         </Link>
       </div>
-
-      {formError && <p className="text-sm text-mz-danger">{formError}</p>}
-      {success && <p className="text-sm text-mz-success">{success}</p>}
 
       <Button type="submit" fullWidth loading={isSubmitting}>
         Login

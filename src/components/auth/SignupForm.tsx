@@ -1,37 +1,54 @@
 "use client";
 
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import ShopPictureUpload from "@/components/auth/ShopPictureUpload";
 import SocialAuth from "@/components/auth/SocialAuth";
-import { LockIcon, MailIcon, ShopIcon, UserIcon } from "@/components/icons";
+import { LockIcon, MailIcon, PinIcon, ShopIcon, UserIcon } from "@/components/icons";
 import Button from "@/components/ui/Button";
 import Checkbox from "@/components/ui/Checkbox";
 import Input from "@/components/ui/Input";
+import Textarea from "@/components/ui/Textarea";
 import { ROUTES } from "@/constants/routes";
+import { getApiErrorMessage, getApiFieldErrors } from "@/lib/apiError";
+import { notify } from "@/lib/notify";
 import { signupSchema, type SignupFormValues } from "@/lib/validations/auth";
 import { signupRequest } from "@/service/authService";
 
+const SIGNUP_FIELD_MAP = {
+  username: "username",
+  email: "email",
+  password: "password",
+  shop_name: "shopName",
+  city: "city",
+  shop_address: "shopAddress",
+  shop_picture: "shopPicture",
+} as const;
+
 /**
- * Signup form — Zod schema + react-hook-form.
- * Same visual language as login so the auth flow feels like one product.
+ * Signup form — Zod + react-hook-form, posts multipart to /auth/signup/.
  */
 export default function SignupForm() {
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
-  const [formError, setFormError] = useState("");
-  const [success, setSuccess] = useState("");
 
   const {
     register,
     handleSubmit,
+    control,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<SignupFormValues>({
     resolver: zodResolver(signupSchema),
     defaultValues: {
-      fullName: "",
+      username: "",
+      email: "",
       shopName: "",
-      identifier: "",
+      city: "",
+      shopAddress: "",
       password: "",
       confirmPassword: "",
       acceptTerms: false,
@@ -39,51 +56,86 @@ export default function SignupForm() {
   });
 
   async function onSubmit(values: SignupFormValues) {
-    setFormError("");
-    setSuccess("");
     try {
       await signupRequest(values);
-      setSuccess("Account created. You can sign in from the login page.");
-    } catch {
-      setFormError("Could not create account. Please try again.");
+      notify.success("Account created. Welcome to MobileZone.");
+      router.push(ROUTES.dashboard);
+    } catch (error) {
+      const fieldErrors = getApiFieldErrors(error, SIGNUP_FIELD_MAP);
+      for (const [field, message] of Object.entries(fieldErrors)) {
+        setError(field as keyof SignupFormValues, { message });
+      }
+      notify.error(getApiErrorMessage(error, "Could not create account. Please try again."));
     }
   }
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+      <Controller
+        name="shopPicture"
+        control={control}
+        render={({ field }) => (
+          <ShopPictureUpload
+            value={field.value}
+            error={errors.shopPicture?.message}
+            onChange={field.onChange}
+          />
+        )}
+      />
+
       <div className="grid gap-4 sm:grid-cols-2">
         <Input
-          label="Full name"
-          placeholder="Ali Raza"
-          autoComplete="name"
-          error={errors.fullName?.message}
+          label="Username"
+          placeholder="shopowner1"
+          autoComplete="username"
+          error={errors.username?.message}
           leftIcon={<UserIcon />}
-          {...register("fullName")}
+          {...register("username")}
         />
 
         <Input
+          label="Email"
+          placeholder="you@shop.com"
+          type="email"
+          autoComplete="email"
+          error={errors.email?.message}
+          leftIcon={<MailIcon />}
+          {...register("email")}
+        />
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Input
           label="Shop name"
-          placeholder="Master Mobile Shop"
+          placeholder="Mobile Zone"
           autoComplete="organization"
           error={errors.shopName?.message}
           leftIcon={<ShopIcon />}
           {...register("shopName")}
         />
+
+        <Input
+          label="City"
+          placeholder="Lahore"
+          autoComplete="address-level2"
+          error={errors.city?.message}
+          leftIcon={<PinIcon />}
+          {...register("city")}
+        />
       </div>
 
-      <Input
-        label="Email or Phone"
-        placeholder="you@shop.com or 03xx…"
-        autoComplete="username"
-        error={errors.identifier?.message}
-        leftIcon={<MailIcon />}
-        {...register("identifier")}
+      <Textarea
+        label="Shop address"
+        placeholder="Shop 12, Hall Road"
+        autoComplete="street-address"
+        error={errors.shopAddress?.message}
+        {...register("shopAddress")}
       />
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Input
           label="Password"
-          placeholder="At least 6 characters"
+          placeholder="At least 8 characters"
           type={showPassword ? "text" : "password"}
           autoComplete="new-password"
           error={errors.password?.message}
@@ -122,9 +174,6 @@ export default function SignupForm() {
         }
         {...register("acceptTerms")}
       />
-
-      {formError && <p className="text-sm text-mz-danger">{formError}</p>}
-      {success && <p className="text-sm text-mz-success">{success}</p>}
 
       <Button type="submit" fullWidth loading={isSubmitting}>
         Create account

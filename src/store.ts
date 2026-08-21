@@ -1,5 +1,5 @@
-import { configureStore } from '@reduxjs/toolkit';
-import { jsonPlaceholderApi } from './features/jsonPlaceholderApi';
+import { configureStore } from "@reduxjs/toolkit";
+import { jsonPlaceholderApi } from "./features/jsonPlaceholderApi";
 
 export const store = configureStore({
   reducer: {
@@ -10,4 +10,4 @@ export const store = configureStore({
 });
 
 export type RootState = ReturnType<typeof store.getState>;
-export type AppDispatch = typeof store.dispatch; 
+export type AppDispatch = typeof store.dispatch;

@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
@@ -8,6 +7,7 @@ import { MailIcon } from "@/components/icons";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import { ROUTES } from "@/constants/routes";
+import { notify } from "@/lib/notify";
 import {
   forgotPasswordSchema,
   type ForgotPasswordValues,
@@ -16,9 +16,6 @@ import { forgotPasswordRequest } from "@/service/authService";
 
 /** Reset request — same Zod identifier rules as login. */
 export default function ForgotPasswordForm() {
-  const [formError, setFormError] = useState("");
-  const [success, setSuccess] = useState("");
-
   const {
     register,
     handleSubmit,
@@ -29,13 +26,11 @@ export default function ForgotPasswordForm() {
   });
 
   async function onSubmit(values: ForgotPasswordValues) {
-    setFormError("");
-    setSuccess("");
     try {
       await forgotPasswordRequest(values);
-      setSuccess("If an account exists, reset instructions were sent.");
+      notify.success("If an account exists, reset instructions were sent.");
     } catch {
-      setFormError("Could not send reset link. Please try again.");
+      notify.error("Could not send reset link. Please try again.");
     }
   }
 
@@ -49,9 +44,6 @@ export default function ForgotPasswordForm() {
         leftIcon={<MailIcon />}
         {...register("identifier")}
       />
-
-      {formError && <p className="text-sm text-mz-danger">{formError}</p>}
-      {success && <p className="text-sm text-mz-success">{success}</p>}
 
       <Button type="submit" fullWidth loading={isSubmitting}>
         Send reset link

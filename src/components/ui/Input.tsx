@@ -2,7 +2,7 @@ import { forwardRef, type InputHTMLAttributes, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 type InputProps = InputHTMLAttributes<HTMLInputElement> & {
-  label: string;
+  label?: string;
   hint?: string;
   error?: string;
   leftIcon?: ReactNode;
@@ -21,12 +21,14 @@ const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
 
   return (
     <div className="w-full">
-      <label
-        htmlFor={inputId}
-        className="mb-1.5 block text-sm font-medium text-mz-text"
-      >
-        {label}
-      </label>
+      {label ? (
+        <label
+          htmlFor={inputId}
+          className="mb-1.5 block text-sm font-medium text-mz-text"
+        >
+          {label}
+        </label>
+      ) : null}
 
       <div
         className={cn(

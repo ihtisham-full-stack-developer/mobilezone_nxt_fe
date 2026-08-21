@@ -21,7 +21,7 @@ export default function AuthCard({ title, subtitle, children }: AuthCardProps) {
   return (
     <div className="grid min-h-screen w-full lg:grid-cols-[1.05fr_1fr]">
       {/* Left — graphite brand panel (hidden on small phones) */}
-      <aside className="relative hidden overflow-hidden bg-mz-sidebar px-12 py-10 text-white lg:flex lg:flex-col lg:justify-between">
+      <aside className="relative hidden overflow-hidden bg-mz-sidebar px-12 py-10 text-white lg:flex lg:flex-col">
         <div className="pointer-events-none absolute inset-0" aria-hidden="true">
           <div className="absolute -left-16 top-20 h-72 w-72 rounded-full bg-mz-accent/20 blur-3xl" />
           <div className="absolute -bottom-20 right-0 h-80 w-80 rounded-full bg-black/20 blur-3xl" />
@@ -29,7 +29,7 @@ export default function AuthCard({ title, subtitle, children }: AuthCardProps) {
 
         <Logo inverted />
 
-        <div className="relative max-w-lg">
+        <div className="relative mt-10 max-w-lg">
           <p className="text-sm font-medium uppercase tracking-[0.18em] text-emerald-300/90">
             Shop management
           </p>
@@ -54,11 +54,11 @@ export default function AuthCard({ title, subtitle, children }: AuthCardProps) {
           </ul>
         </div>
 
-        <p className="relative text-sm text-slate-400">© 2026 MobileZone</p>
+        <p className="relative mt-auto pt-10 text-sm text-slate-400">© 2026 MobileZone</p>
       </aside>
 
       {/* Right — form column, uses the remaining half of the screen */}
-      <section className="flex min-h-screen items-center justify-center bg-mz-bg px-6 py-10 sm:px-10 lg:px-16">
+      <section className="flex min-h-screen items-start justify-center bg-mz-bg px-6 py-10 sm:px-10 lg:px-16 lg:py-16">
         <div className="w-full max-w-xl">
           <div className="mb-8 lg:hidden">
             <Logo />

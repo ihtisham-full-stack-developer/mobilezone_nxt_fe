@@ -1,6 +1,5 @@
 /**
  * App route paths — use these instead of hard-coding strings.
- * Add dashboard routes here as screens are built.
  */
 export const ROUTES = {
   home: "/",
@@ -8,4 +7,11 @@ export const ROUTES = {
   signup: "/signup",
   forgotPassword: "/forgot-password",
   dashboard: "/dashboard",
+  stock: "/stock",
+  sales: "/sales",
+  purchases: "/purchases",
+  reports: "/reports",
+  customers: "/customers",
+  suppliers: "/suppliers",
+  settings: "/settings",
 } as const;
