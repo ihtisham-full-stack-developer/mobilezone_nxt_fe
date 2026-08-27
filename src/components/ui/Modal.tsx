@@ -7,7 +7,7 @@ type ModalProps = {
   onClose: () => void;
 };
 
-/** Centered dialog used for add/edit phone. */
+/** Shared centered dialog for create, edit, and detail flows. */
 export default function Modal({ title, children, onClose }: ModalProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-mz-bg-dark/40 p-4">
