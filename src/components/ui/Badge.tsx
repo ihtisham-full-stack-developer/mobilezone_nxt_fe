@@ -10,12 +10,16 @@ const tones: Record<BadgeTone, string> = {
 };
 
 export function statusTone(status: string): BadgeTone {
-  const value = status.toLowerCase();
-  if (value.includes("complete") || value.includes("received") || value.includes("in stock")) {
+  const value = status.toLowerCase().replace(/_/g, " ");
+  if (
+    value.includes("complete") ||
+    value.includes("received") ||
+    value.includes("in stock")
+  ) {
     return "success";
   }
   if (value.includes("low") || value.includes("pending")) return "warning";
-  if (value.includes("out")) return "danger";
+  if (value.includes("out") || value === "sold") return "danger";
   return "muted";
 }
 
