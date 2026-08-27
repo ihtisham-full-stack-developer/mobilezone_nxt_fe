@@ -6,12 +6,19 @@ type StatCardProps = {
   label: string;
   value: string;
   trend: string;
-  tone: "success" | "warning";
+  tone: "success" | "warning" | "danger" | "muted";
   iconBg: string;
   icon: ReactNode;
 };
 
 export default function StatCard({ label, value, trend, tone, iconBg, icon }: StatCardProps) {
+  const trendColor = {
+    success: "text-mz-success",
+    warning: "text-mz-warning",
+    danger: "text-mz-danger",
+    muted: "text-mz-muted",
+  }[tone];
+
   return (
     <Card className="p-4">
       <div className="flex items-start justify-between">
@@ -21,7 +28,7 @@ export default function StatCard({ label, value, trend, tone, iconBg, icon }: St
         </span>
       </div>
       <p className="mt-3 text-2xl font-semibold tracking-tight text-mz-text">{value}</p>
-      <p className={cn("mt-2 text-xs font-medium", tone === "success" ? "text-mz-success" : "text-mz-warning")}>
+      <p className={cn("mt-2 text-xs font-medium", trendColor)}>
         {trend}
       </p>
     </Card>
